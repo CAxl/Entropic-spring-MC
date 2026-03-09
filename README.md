@@ -1,49 +1,48 @@
 # Entropic Spring — Rediscover Hooke’s Law with Monte Carlo
 
-Welcome to the **Applied Computational Physics project**:  
+Welcome to my **Applied Computational Physics project**:  
 *Entropic Spring – Rediscover Hooke’s Law with Monte Carlo.*
 
-In this project, you will build a simple one-dimensional simulation of a rubber band using Monte Carlo methods.  
-You will explore microstates, entropy, reweighting, and direct sampling — and show how Hooke’s law emerges from statistical physics.
+This project consists of a simple one-dimensional simulation of a rubber band using Monte Carlo methods.
+This includes exploration of microstates, entropy, reweighting, and direct sampling — and show how Hooke’s law emerges from statistical physics.
+
+---
+
+## What's in this repo
+- `docs/`
+   - Assignment document and delivarables
+   - Requirements.txt
+- `figures/`
+   - selection of simulation results
+- `main.py`
+   - contains the main computational core of this project
+   - classes: `Link`, `RubberBand`, `Ensamble`,...
+
 
 ---
 
 ## 🚀 Getting started
-
-1. **Clone this repository**
-Clone the repository and make a feature branch to work off of.
-   ```
-   # bash
-   git clone git@gitlab.com:comp-phys-ai/projects/entropic-spring-rediscover-hooke-s-law-with-monte-carlo.git my-working-directory
-   cd my-working-directory/
-   git checkout -b my-awesome-solution-branch
-   ```
-2. **Read the assignment**
-The full project description (including all theory, tasks, and instructions) is in
-`assignment.pdf`. It contains everything you need — there is **no template code or external data** provided.
-
-3. **Work locally**
-Implement your solution in Python (or Python and C++ if you choose the stretch goal).
-Keep your code and documentation organized within this repository.
-
-4. **Hand in your work**
-When finished, create a merge request in GitLab with:
-
-   a. Your code and plots
-
-   b. A documentation (`.md` files in the repo) or pdf-report describing your approach and results
-
-   c. (Optional) any stretch goals you completed
+```bash
+pip install requirements.txt
+```
 
 ---
-## 🧩 Notes
+## Background
 
-The project is self-contained; all equations, hints, and expected outputs are in the assignment PDF.
+If $N$ is the total number of links, and $n$ is the number of links with value $s_i = +1$, then the total length of the chain can be written
 
-You may use your own structure for organizing code (e.g. `src/`, `figures/`, etc.), but keep it clean and documented.
+```math
+ L = a\times n - a\times (N - n) = a(2n-N).
+```
+But also, with $s_i\in\{\pm1\}$, we must have
+```math
+L = a\sum_i s_i,
+``` 
+so that
+```math
+\boxed{(2n-N) = \sum_is_i.}
+```
 
-Use a fixed random seed for reproducibility.
+---
 
-For inspiration, here is a visualization done by Benjamin Bolling, a former student of this course.
-
-![](rubberband-visualization.mp4)
+## Results
