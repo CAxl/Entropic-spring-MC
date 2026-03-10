@@ -18,10 +18,14 @@ class Link:
     def sample_N(self, N): # sample vector of links
         return rng.integers(0, 2, size=N) * 2 - 1
     
-    def sample_matrix(self, M, N): # sample matrix of links
+    def sample_matrix(self, M, N): # sample matrix of links, M = #(microstates)
         return rng.integers(0, 2, size=(M, N)) * 2 - 1
     
 class RubberBand:
+    """
+    Using this class with for-loops is not fast (M=1e6)
+    represents \emph{one} microstate
+    """
     def __init__(self, links, a=1):
         self.links = links
         self.N = len(links) # number of links
@@ -35,6 +39,7 @@ class RubberBand:
     
     def weight(self, force, beta):
         return np.exp(beta * force * self.total_length())
+
 
 class Ensemble:
     def __init__(self, M, N, a = 1):
@@ -58,85 +63,31 @@ class Ensemble:
         self.links = link.sample_matrix(self.M, self.N)
 
         # lengths of each RubberBand (sum over axis 1 == cols == links)
-        self.lengths = self.a * np.sum(self.links, axis=1)
+        self.lengths = self.a * np.sum(self.links, axis=1) # shape == (M,)
 
         # number of + links in each microstate
-        self.n = np.count_nonzero(self.links==1, axis=1)
+        self.n = np.count_nonzero(self.links==1, axis=1) # shape == (M,)
 
-    def Omega(self, n):
-        return comb(self.N, n)
+    def weights(self, f, beta = 1):
 
+        weight = np.exp(beta * f * self.lengths)
+        normed_weight = weight / np.sum(weight)
+        effective_samples = 1 / np.sum(normed_weight ** 2)
 
-def P_theory(L, N):
-    n = int((L + N)) // 2
-    return comb(N, n) / 2**N
-
-def chi2_ndf(counts, P_theo, M):
-    chi2 = 0
-    ndf = 0
-
-    for mc, th in zip(counts, P_theo):
-        expected = M * th
-
-        if expected > 5:  # avoid empty bins
-            chi2 += (mc - expected)**2 / expected
-            ndf += 1
-
-    ndf -= 1 # normalization
-
-    return chi2 / ndf
-
-def plotEnsemble(M,N, theory = True):
-    ens = Ensemble(M, N)
-    ens.generate()
-
-    L = ens.lengths # lengths
-    bins = np.arange(-N-1, N+2, 2)
-
-    # histogram counts
-    counts, edges = np.histogram(L, bins=bins)
-
-    # probabilities
-    P_mc = counts / M  # M == number of microsatets
-
-    L_center_vals = (edges[:-1] + edges[1:]) / 2
-
-    # compute theoretical distribution
-    if theory:
-        P_theo = []
-        for l in L_center_vals:
-            P_theo.append(P_theory(l, N))
-        P_theo = np.array(P_theo)
-    
-    # chi2 test
-    chi2 = chi2_ndf(counts, P_theo, M)
-    print("chi2/ndf = ", chi2)
-
-    # ratio MC / exact
-    ratio = P_mc / P_theo
-
-    # plotting
-    fig, (ax1, ax2) = plt.subplots(2,1, sharex=True)
-
-    ax1.step(L_center_vals, P_mc, where='mid', label="Monte Carlo")
-    ax1.plot(L_center_vals, P_theo, label="Exact solution")
-
-    ax1.set_ylabel("P(L)")
-    ax1.legend()
-    ax1.text(0.025, 0.85, rf"$\chi^2/\mathrm{{ndf}} = {chi2:.3f}$", transform=ax1.transAxes)
-
-    ax2.step(L_center_vals, ratio)
-    ax2.set_ylim(0.8, 1.2)
-    ax2.axhline(1, color="black", ls="-.", alpha=0.9)
-    ax2.set_ylabel("Ratio MC/Exact")
-    ax2.set_xlabel("L")
-
-    plt.tight_layout()
+        return {
+            'w': weight,
+            'w_norm': normed_weight,
+            'mu_eff': effective_samples
+        }
 
 
-# Simulation task I
-plotEnsemble(1_000_000, 100)
-plt.savefig("./results/Result_Task_I.png")
-plt.show()
+
+
+
+
+
+
+
+
 
 
