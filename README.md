@@ -11,12 +11,23 @@ This includes exploration of microstates, entropy, reweighting, and direct sampl
 ## What's in this repo
 - `docs/`
    - Assignment document and delivarables
-   - Requirements.txt
-- `figures/`
-   - selection of simulation results
+   - Requirements.txt - minimal dependencies
+- `results/`
+   - Results for task I-III
 - `main.py`
    - contains the main computational core of this project
-   - classes: `Link`, `RubberBand`, `Ensamble`,...
+   - classes: `Link`, `RubberBand`, `Ensamble`
+- `analysis.py`
+   - Contains helper functions for analyses:
+   - plotting functions
+   - Theoretical distribution functions
+   - $\chi^2$ and multiplicity functions
+- `task1.py`
+   - Initialization and plotting for Task I
+- `task2.py`
+   - Initialization and plotting for Task II
+- `task3.py`
+   - Initialization and plotting for Task III
 
 
 ---
