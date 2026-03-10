@@ -76,18 +76,6 @@ class Ensemble:
 
         return {
             'w': weight,
-            'w_norm': normed_weight,
+            'w_normed': normed_weight,
             'mu_eff': effective_samples
         }
-
-
-
-
-
-
-
-
-
-
-
-

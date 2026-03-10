@@ -68,11 +68,10 @@ def plotEnsemble(M,N, theory = True):
     # histogram counts
     counts, edges = np.histogram(L, bins=bins)
 
-    # probabilities
-    P_mc = counts / M  # M == number of microsatets
-
     L_center_vals = (edges[:-1] + edges[1:]) / 2
-
+    
+    # ----------- probabilities -------------
+    P_mc = counts / M  # M == number of microsatets
     # compute theoretical distribution
     if theory:
         P_theo = []
@@ -87,7 +86,7 @@ def plotEnsemble(M,N, theory = True):
     # ratio MC / exact
     ratio = P_mc / P_theo
 
-    # plotting
+    # --------- plotting -----------
     fig, (ax1, ax2) = plt.subplots(2,1, sharex=True)
 
     ax1.step(L_center_vals, P_mc, where='mid', label="Monte Carlo")
@@ -99,7 +98,7 @@ def plotEnsemble(M,N, theory = True):
 
     ax2.step(L_center_vals, ratio)
     ax2.set_ylim(0.8, 1.2)
-    ax2.axhline(1, color="black", ls="-.", alpha=0.9)
+    ax2.axhline(1, color="black", ls="-.", alpha=0.8)
     ax2.set_ylabel("Ratio MC/Exact")
     ax2.set_xlabel("L")
 
@@ -108,38 +107,30 @@ def plotEnsemble(M,N, theory = True):
 
 # ===================== TASK II helpers =======================
 
-def plot_reweighted(M, N, f, theory = True):
+def plot_reweighted(ens, f, ax1, ax2):
 
-    ens = main.Ensemble(M,N)
-    ens.generate()
-
+    N = ens.N
     L = ens.lengths
     bins = np.arange(-N-1, N+2, 2)
 
-    # calculate weights
-    weights = ens.weights(f)["w"]
+    weights = ens.weights(f)["w_normed"]
 
-    # create weighted histogram
-    counts, edges = np.histogram(L, bins=bins, weights=weights)
+    # ----------- probabilities ------------
+    P_mc, edges = np.histogram(L, bins=bins, weights=weights)
 
-    L_centers = (edges[:-1] + edges[1:]) / 2
-
-    # probabilities
-    P_mc = counts / M
+    # calculate center of bin with length L
+    L_centers = (edges[:-1] + edges[1:]) / 2 
     P_theo = P_f_theory(L_centers, N, f)
 
+    # ratio MC / exact
+    ratio = P_mc / P_theo
+
+    # ----------- Plotting ------------
+    ax1.step(L_centers, P_mc, where='mid', label=f"MC reweighed f={f}")
+    ax1.plot(L_centers, P_theo, label="Exact solution")
     
+    ax2.step(L_centers, ratio, label=f"f={f}")
 
-    # mc histogram
-    plt.step(L_centers, P_mc, where='mid', label=f"MC reweighed f={f}")
-
-    # theoretical distribution
-    if theory:
-        plt.plot(L_centers, P_theo, label="Theory")
-
-    plt.xlabel("L")
-    plt.ylabel("P_f(L)")
-    plt.legend()
 
     
 
