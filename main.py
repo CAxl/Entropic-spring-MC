@@ -36,7 +36,6 @@ class RubberBand:
     def weight(self, force, beta):
         return np.exp(beta * force * self.total_length())
 
-
 class Ensemble:
     def __init__(self, M, N, a = 1):
         self.M = M # number of microstates (rows)
@@ -44,7 +43,7 @@ class Ensemble:
         self.a = a
 
         self.links = None
-        self.lenghts = None
+        self.lengths = None
         self.n = None
 
     def generate(self):
@@ -68,45 +67,76 @@ class Ensemble:
         return comb(self.N, n)
 
 
-M = 100_000
-N = 100
+def P_theory(L, N):
+    n = int((L + N)) // 2
+    return comb(N, n) / 2**N
 
-ens = Ensemble(M,N)
-ens.generate()
-print(ens.links)
+def chi2_ndf(counts, P_theo, M):
+    chi2 = 0
+    ndf = 0
 
-L = ens.lengths
-n = ens.n
+    for mc, th in zip(counts, P_theo):
+        expected = M * th
 
-print("n's = ", n)
-Omegas = []
-for i in n:
-    Omegas.append(n[i])
+        if expected > 5:  # avoid empty bins
+            chi2 += (mc - expected)**2 / expected
+            ndf += 1
+
+    ndf -= 1 # normalization
+
+    return chi2 / ndf
+
+def plotEnsemble(M,N, theory = True):
+    ens = Ensemble(M, N)
+    ens.generate()
+
+    L = ens.lengths # lengths
+    bins = np.arange(-N-1, N+2, 2)
+
+    # histogram counts
+    counts, edges = np.histogram(L, bins=bins)
+
+    # probabilities
+    P_mc = counts / M  # M == number of microsatets
+
+    L_center_vals = (edges[:-1] + edges[1:]) / 2
+
+    # compute theoretical distribution
+    if theory:
+        P_theo = []
+        for l in L_center_vals:
+            P_theo.append(P_theory(l, N))
+        P_theo = np.array(P_theo)
+    
+    # chi2 test
+    chi2 = chi2_ndf(counts, P_theo, M)
+    print("chi2/ndf = ", chi2)
+
+    # ratio MC / exact
+    ratio = P_mc / P_theo
+
+    # plotting
+    fig, (ax1, ax2) = plt.subplots(2,1, sharex=True)
+
+    ax1.step(L_center_vals, P_mc, where='mid', label="Monte Carlo")
+    ax1.plot(L_center_vals, P_theo, label="Exact solution")
+
+    ax1.set_ylabel("P(L)")
+    ax1.legend()
+    ax1.text(0.025, 0.85, rf"$\chi^2/\mathrm{{ndf}} = {chi2:.3f}$", transform=ax1.transAxes)
+
+    ax2.step(L_center_vals, ratio)
+    ax2.set_ylim(0.8, 1.2)
+    ax2.axhline(1, color="black", ls="-.", alpha=0.9)
+    ax2.set_ylabel("Ratio MC/Exact")
+    ax2.set_xlabel("L")
+
+    plt.tight_layout()
 
 
-L_vals = np.arange(-N, N+1, 2)
-
-P_theory = []
-
-for i in L_vals:
-
-    n = (i + N) // 2
-
-    omega = comb(N, n)
-
-    P_theory.append(omega / 2**N)
-
-P_theory = np.array(P_theory)
-
-plt.plot(L_vals, P_theory)
-
-bins = np.arange(-N-1, N+2, 2)
-
-
-plt.hist(L, bins=bins, density=True, histtype='step')
-plt.xlabel("L")
-plt.ylabel("P(L)")
+# Simulation task I
+plotEnsemble(1_000_000, 100)
+plt.savefig("./results/Result_Task_I.png")
 plt.show()
-
 
 
