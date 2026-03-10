@@ -1,7 +1,4 @@
 import numpy as np
-import matplotlib.pyplot as plt
-import time
-from math import comb
 
 rng = np.random.default_rng(3141)
 
@@ -18,13 +15,23 @@ class Link:
     def sample_N(self, N): # sample vector of links
         return rng.integers(0, 2, size=N) * 2 - 1
     
-    def sample_matrix(self, M, N): # sample matrix of links, M = #(microstates)
-        return rng.integers(0, 2, size=(M, N)) * 2 - 1
+    def sample_matrix(self, M, N, f=None, beta=1, a=1): # sample matrix of links, M = #(microstates)
+        
+        # unbiased sampling (Tasks I & II)
+        if f is None:
+            return rng.integers(0, 2, size=(M, N)) * 2 - 1
+        
+        # biased sampling (Task III)
+        p_plus = 1 / (1 + np.exp(-2 * beta * f * a))
+
+        r = rng.random((M,N))
+
+        return np.where(r < p_plus, -1, 1) # if r < p_+, r=-1, else r=+1
     
 class RubberBand:
     """
-    Using this class with for-loops is not fast (M=1e6)
-    represents \emph{one} microstate
+    Using this class with for-loops is not fast (M=1e6).
+    :class RubberBand: represents \emph{one} microstate.
     """
     def __init__(self, links, a=1):
         self.links = links
@@ -79,3 +86,5 @@ class Ensemble:
             'w_normed': normed_weight,
             'mu_eff': effective_samples
         }
+
+
