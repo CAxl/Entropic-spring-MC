@@ -8,7 +8,7 @@ import main
 M = 5000
 N = 100
 
-forces = np.linspace(-10, 10, 100)
+forces = np.linspace(0, 2.5, 100)
 
 L_mean = []
 L_std = []
@@ -38,5 +38,32 @@ plt.ylabel(r"Mean extension, $\langle L\rangle(f)$")
 plt.legend()
 plt.show()
 
+# ----------- linear fit ------------
+mask = np.abs(forces) < 0.5
+L_lin = L_mean[mask]
+f_lin = forces[mask]
+
+k, b = np.polyfit(f_lin, L_lin, 1)
+
+# theoretical slope
+beta = 1
+k_th = beta / (ens.N * ens.a**2)
+
+print("Sampled linear coefficient, k = ", round(1/k, 5)) # f = kL (Hooke's law)
+# print("intercept, b = ", b)
+print("Theoretical slope, k_th = ", k_th)
+
+
+# ------- plot linear fit -------
+L_fit = k * forces + b
+
+plt.plot(forces, L_mean, label="Sampled mean length")
+plt.plot(forces, L_mean_th, ls="-.", color="black", alpha=0.5, label="Theory")
+plt.plot(forces, L_fit, "--", label=f"Linear fit (k={k:.3f})")
+
+plt.xlabel("f")
+plt.ylabel(r"Mean extension, $\langle L\rangle(f)$")
+plt.legend()
+plt.show()
 
 

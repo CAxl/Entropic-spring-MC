@@ -23,11 +23,8 @@ class Link:
         
         # biased sampling (Task III)
         p_plus = 1 / (1 + np.exp(-2 * beta * f * a))
-        #print(p_plus)
 
         r = rng.random((M,N))
-        #print(r)
-        #print(np.where(r < p_plus, 1, -1))
 
         return np.where(r < p_plus, 1, -1) # if r < p_+, r=+1, else r=-1
     
@@ -89,11 +86,5 @@ class Ensemble:
             'w_normed': normed_weight,
             'mu_eff': effective_samples
         }
-
-# # now p_plus = 0.83 gives almost only +1 elements (correct)
-# f = 0.8
-# l = Link()
-# l.sample_matrix(5,5,f)
-
 
 
