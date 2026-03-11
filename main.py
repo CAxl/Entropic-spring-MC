@@ -23,10 +23,13 @@ class Link:
         
         # biased sampling (Task III)
         p_plus = 1 / (1 + np.exp(-2 * beta * f * a))
+        #print(p_plus)
 
         r = rng.random((M,N))
+        #print(r)
+        #print(np.where(r < p_plus, 1, -1))
 
-        return np.where(r < p_plus, -1, 1) # if r < p_+, r=-1, else r=+1
+        return np.where(r < p_plus, 1, -1) # if r < p_+, r=+1, else r=-1
     
 class RubberBand:
     """
@@ -58,7 +61,7 @@ class Ensemble:
         self.lengths = None
         self.n = None
 
-    def generate(self):
+    def generate(self, f=None, beta=1):
         """
         generate an ensemble matrix shape (N,M)
         :rows: microstates
@@ -67,7 +70,7 @@ class Ensemble:
         link = Link()
 
         # generate all microstates
-        self.links = link.sample_matrix(self.M, self.N)
+        self.links = link.sample_matrix(self.M, self.N, f=f, beta=beta)
 
         # lengths of each RubberBand (sum over axis 1 == cols == links)
         self.lengths = self.a * np.sum(self.links, axis=1) # shape == (M,)
@@ -86,5 +89,11 @@ class Ensemble:
             'w_normed': normed_weight,
             'mu_eff': effective_samples
         }
+
+# # now p_plus = 0.83 gives almost only +1 elements (correct)
+# f = 0.8
+# l = Link()
+# l.sample_matrix(5,5,f)
+
 
 

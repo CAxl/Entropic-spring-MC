@@ -132,7 +132,15 @@ def plot_reweighted(ens, f, ax1, ax2):
     ax2.step(L_centers, ratio, label=f"f={f}")
 
 
-    
+# ===================== TASK III helpers =======================
+
+def mean_extension_th(ens, f, beta=1):
+    N = ens.N
+    a = ens.a
+
+    return N * a * np.tanh(beta * f * a)
+
+
 
 
 

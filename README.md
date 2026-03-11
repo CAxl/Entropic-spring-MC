@@ -63,6 +63,29 @@ The probability for a link to point in the +-direction is
 p_+(f) = \frac{\omega_+}{\omega_+ + \omega_-} = \frac{1}{1 + e^{-2\beta fa}} = \frac{1}{2}(1+\tanh(\beta fa))
 ```
 
+Sampling a matrix from this probability distribution means that links are more likely to point to the right when large positive force, and more likely to point left when large negative force(?)
+
+Insert figure of tanh(f) function
+
+```bash
+np.where(random < p_+, 1, -1)
+```
+gives a matrix where elements are +1 if random < p_+ and -1 is random > p_+,
+for continuous p_+(f) -> biased towards the direction of $f$!
+
+Mean extension is then computed for a given ensemble generated with a specific bias given by f, i.e.,
+```math
+\langle L \rangle(f) = \frac{1}{M}\sum_{i=1}^M L_i(f)
+```
+we do
+```bash
+for f in forces do: 
+   generate (M,N) ensemble with biased sampling at f
+   commpute <L>(f)
+```
+i.e. we generate M rubber bands (N links each), all generated at the same force f
+each rubber band (row index $i\in[1, M]$) has length $L_i$.
+
 ---
 
 ## Results
