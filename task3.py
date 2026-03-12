@@ -8,7 +8,7 @@ import main
 M = 5000
 N = 100
 
-forces = np.linspace(0, 2.5, 100)
+forces = np.linspace(-10, 10, 100)
 
 L_mean = []
 L_std = []
@@ -20,7 +20,7 @@ for f in forces:
     ens = main.Ensemble(M, N)
     ens.generate(f=f)
 
-    L_mean.append(np.mean(ens.lengths))
+    L_mean.append(np.mean(ens.lengths)) # shape(ens.lengths) == (M,) one length per rubber band (row in ens)
     L_std.append(np.std(ens.lengths))
 
     L_mean_th.append(analysis.mean_extension_th(ens, f))
@@ -36,6 +36,7 @@ plt.plot(forces, L_mean_th, ls = "-.", color="black", alpha = 0.5,  label="Theor
 plt.xlabel("f")
 plt.ylabel(r"Mean extension, $\langle L\rangle(f)$")
 plt.legend()
+plt.savefig("./results/Mean_extension1.png")
 plt.show()
 
 # ----------- linear fit ------------
@@ -57,13 +58,17 @@ print("Theoretical slope, k_th = ", k_th)
 # ------- plot linear fit -------
 L_fit = k * forces + b
 
+mask2 = np.abs(forces) < 2.5
+
 plt.plot(forces, L_mean, label="Sampled mean length")
 plt.plot(forces, L_mean_th, ls="-.", color="black", alpha=0.5, label="Theory")
-plt.plot(forces, L_fit, "--", label=f"Linear fit (k={k:.3f})")
+plt.plot(forces[mask2], L_fit[mask2], "--", label=f"Linear fit (k={k:.3f})")
 
 plt.xlabel("f")
 plt.ylabel(r"Mean extension, $\langle L\rangle(f)$")
 plt.legend()
+plt.grid()
+plt.savefig("./results/Mean_extension1_linfit.png")
 plt.show()
 
 

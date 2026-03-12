@@ -21,7 +21,7 @@ class Link:
         if f is None:
             return rng.integers(0, 2, size=(M, N)) * 2 - 1
         
-        # biased sampling (Task III)
+        # biased sampling (Task III) (f = infty => p_plus = 1)
         p_plus = 1 / (1 + np.exp(-2 * beta * f * a))
 
         r = rng.random((M,N))
