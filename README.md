@@ -166,11 +166,7 @@ This was done by using `Ensemble` with `sample_matrix()`, generating a (M,N) mat
 ```bash
 matrix = rng.integers(0, 2, size=(M, N)) * 2 - 1
 ```
-Each of $M$ lengths were then calculated and plotted as a histogram, see Figure (1) top panel. The theoretical distribution was plotted (orange) in the same figure. The goodness of the sample was measured to be $\chi^2$/ndf = 0.785, where
-```math
-\chi^2 = \sum_{i=1}^N\frac{(L_{MC} - L_{th})^2}{L_{th}},
-```
-and 'ndf' is the number of degrees of freedom. 
+Each of $M$ lengths were then calculated and plotted as a histogram, see Figure (1) top panel. The theoretical distribution was plotted (orange) in the same figure. The goodness of the sample was measured to be $\chi^2$/ndf = 0.785, where 'ndf' is the number of degrees of freedom. 
 
 The ratio of the Monte Carlo sampling and the theoretical solution can be seen in Figure (1), bottom panel.
 
@@ -258,10 +254,12 @@ strongly favors configurations with large L. The reweighting procedure therefore
 #### Effective sample size as a diagnostic
 
 To diagnose the large $f$ problem we compute the **effective sample size**
+
 ```math
 \mu_{eff} = \frac{1}{\sum_i\tilde{w}_i^2},
 ```
 where $\tilde{w}_i$ are the normalized weights
+
 ```math
 \tilde{w}_i = \frac{w_i}{\sum_j w_j}.
 ```
@@ -328,17 +326,17 @@ The resulting distribution $\langle L\rangle(f)$ is shown in Figure (5).
     <img src="./results/Mean_extension0_linfit.png"
          alt="">
   <figcaption>
-    Figure 5: Caption.
+    Figure 5: Shows the mean extension as a function of f.
   </figcaption>
   
 </figure>
 
-Figure X shows that for large positive force $f$ the mean length of the M=5000 rubber bands goes to 100. This makes physical sense, since large force means links will tend to point to the right by the biased sampling, ultimately resulting in N=100 links pointing to the right which of course implies $L = \sum_i^Ns_i = 100$ (in the limit $f\rightarrow\infty \Rightarrow p_+\rightarrow 1$). Similarly for very negative forces. This gives the typical $\tanh(f)$ distribution expected for Ising-like systems, see Figure (6).
+Figure 6 shows that for large positive force $f$ the mean length of the M=5000 rubber bands goes to 100. This makes physical sense, since large force means links will tend to point to the right by the biased sampling, ultimately resulting in N=100 links pointing to the right which of course implies $L = \sum_i^Ns_i = 100$ (in the limit $f\rightarrow\infty \Rightarrow p_+\rightarrow 1$). Similarly for very negative forces. This gives the typical $\tanh(f)$ distribution expected for Ising-like systems, see Figure (6).
 <figure>
     <img src="./results/Mean_extension1_linfit.png"
          alt="">
   <figcaption>
-    Figure 6: Caption.
+    Figure 6: Shows the mean length as a function of f.
   </figcaption>
   
 </figure>
